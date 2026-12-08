@@ -30,6 +30,14 @@ const TAXONOMY_SOURCE_IDS = [1, 3];
  * grupos solo pueden usar esa más las capas, así nunca se cruzan SNIB y GBIF
  * (uno es subconjunto del otro).
  */
+/** Página de aristas filtradas (getNetEdges). corte_eps/positivas solo con filtro por cuantil. */
+export interface NetEdgesPage {
+  total_edges: number;
+  edges: RedEdge[];
+  corte_eps?: number | null;
+  positivas?: number;
+}
+
 @Injectable()
 export class NetAnalysisStateService {
   static readonly SNIB_SOURCE_ID = 1;
@@ -256,12 +264,16 @@ export class NetAnalysisStateService {
   }
 
   /** Aristas con otro umbral, sin recalcular la red. Con range (una barra del
-   *  histograma) solo las de range.desde ≤ ε < range.hasta; umbral y signo se ignoran. */
+   *  histograma) solo las de range.desde ≤ ε < range.hasta; umbral y signo se ignoran.
+   *  Con cuantil (p. ej. 0.25) solo la fracción de aristas positivas con ε más alto;
+   *  la respuesta trae el ε de corte y cuántas positivas hay guardadas. */
   edges(minAbsEps: number, signo: 'ambos' | 'positivo' | 'negativo' = 'ambos',
-        range: { desde: number; hasta: number } | null = null): Observable<{ total_edges: number; edges: RedEdge[] }> {
-    return this.http.post<{ total_edges: number; edges: RedEdge[] }>(`${environment.apiBaseUrl}/mdf/getNetEdges`, {
+        range: { desde: number; hasta: number } | null = null,
+        cuantil: number | null = null): Observable<NetEdgesPage> {
+    return this.http.post<NetEdgesPage>(`${environment.apiBaseUrl}/mdf/getNetEdges`, {
       uuid: this.result?.uuid, min_abs_eps: minAbsEps, signo, limit: this.maxEdges,
       ...(range ? { eps_desde: range.desde, eps_hasta: range.hasta } : {}),
+      ...(cuantil ? { cuantil } : {}),
     });
   }
 
@@ -271,8 +283,10 @@ export class NetAnalysisStateService {
       `${environment.apiBaseUrl}/mdf/getNetCells`, { uuid: this.result?.uuid, nodes: nodeIds });
   }
 
-  csvUrl(minAbsEps: number): string | null {
-    return this.result ? `${environment.apiBaseUrl}/mdf/getNetCsv?uuid=${this.result.uuid}&min_abs_eps=${minAbsEps}` : null;
+  csvUrl(minAbsEps: number, cuantil: number | null = null): string | null {
+    return this.result
+      ? `${environment.apiBaseUrl}/mdf/getNetCsv?uuid=${this.result.uuid}&min_abs_eps=${minAbsEps}${cuantil ? `&cuantil=${cuantil}` : ''}`
+      : null;
   }
 
   /** Configuración para "Reportar un problema". */

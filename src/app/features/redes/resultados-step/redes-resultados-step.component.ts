@@ -43,12 +43,19 @@ export class RedesResultadosStepComponent implements OnInit {
 
   readonly sourceLabels: Record<string, string> = { ...SOURCE_LABELS } as Record<string, string>;
   readonly signos: Signo[] = ['ambos', 'positivo', 'negativo'];
+  /** Fracciones superiores de las aristas positivas: cuartil superior, P90, P95 y P99. */
+  readonly cuantiles = [0.25, 0.1, 0.05, 0.01];
   readonly occColors = { fuente: '#ffd54f', destino: '#ff9800', compartida: '#d32f2f' };
 
   edges: RedEdge[] = [];
   totalEdges = 0;
   minAbsEps = 2;
   signo: Signo = 'ambos';
+  /** Filtro por cuantil (solo aristas positivas); null = sin filtro. */
+  cuantil: number | null = null;
+  /** ε más bajo que entra en el cuantil elegido y cuántas positivas hay guardadas. */
+  corteEps: number | null = null;
+  positivas = 0;
   colorBy: RedColorMode = 'grupo';
   filtering = false;
 
@@ -163,6 +170,8 @@ export class RedesResultadosStepComponent implements OnInit {
     this.totalEdges = r.total_edges;
     this.minAbsEps = r.min_abs_eps;
     this.signo = 'ambos';
+    this.cuantil = null;
+    this.corteEps = null;
     this.barRange = null;
     this.barNotStored = false;
     this.histBins = this.compactBins(r.stats.histograma);
@@ -177,13 +186,28 @@ export class RedesResultadosStepComponent implements OnInit {
     this.loadEdges();
   }
 
+  /** Otro cuantil (o ninguno): se usa en vez del umbral y el signo. */
+  applyQuantile(): void {
+    this.corteEps = null;
+    this.applyFilter();
+  }
+
+  /** Etiqueta del selector: cuartil superior o "X % más alto (P…)". */
+  quantileLabel(q: number): string {
+    return q === 0.25
+      ? this.i18n.t('red.r.quantile.q4')
+      : this.i18n.t('red.r.quantile.top', { p: q * 100, c: 100 - q * 100 });
+  }
+
   private loadEdges(): void {
     if (!this.state.result) return;
     this.filtering = true;
-    this.state.edges(this.minAbsEps, this.signo, this.barRange).subscribe({
+    this.state.edges(this.minAbsEps, this.signo, this.barRange, this.barRange ? null : this.cuantil).subscribe({
       next: (r) => {
         this.edges = r.edges;
         this.totalEdges = r.total_edges;
+        this.corteEps = r.corte_eps ?? null;
+        this.positivas = r.positivas ?? 0;
         this.filtering = false;
         this.page = 0;
         this.updateHistogram();
@@ -222,6 +246,9 @@ export class RedesResultadosStepComponent implements OnInit {
       this.clearBar();
       return;
     }
+    // La barra manda: quita el filtro por cuantil.
+    this.cuantil = null;
+    this.corteEps = null;
     this.barRange = b;
     this.barNotStored = Math.max(Math.abs(b.desde), Math.abs(b.hasta)) <= this.minStoredEps;
     if (this.barNotStored) {
@@ -245,9 +272,10 @@ export class RedesResultadosStepComponent implements OnInit {
     this.applyFilter();
   }
 
-  /** Etiqueta de cada barra; las que pasan el umbral se marcan con ●. */
+  /** Etiqueta de cada barra; las que pasan el umbral (o el corte del cuantil) se marcan con ●. */
   private updateHistogram(): void {
     const passes = (b: NetHistogramBin) => {
+      if (this.cuantil !== null) return this.corteEps !== null && b.hasta > this.corteEps;
       const pos = this.signo !== 'negativo' && b.desde >= this.minAbsEps;
       const neg = this.signo !== 'positivo' && b.hasta <= -this.minAbsEps;
       return pos || neg;
@@ -404,7 +432,7 @@ export class RedesResultadosStepComponent implements OnInit {
   }
 
   get csvUrl(): string | null {
-    return this.state.csvUrl(this.minAbsEps);
+    return this.state.csvUrl(this.minAbsEps, this.barRange ? null : this.cuantil);
   }
 
   goBack(): void {
