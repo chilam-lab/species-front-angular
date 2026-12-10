@@ -29,7 +29,11 @@ html {
   font: var(--mat-sys-body-medium);
 }
 
-html, body { height: 100%; }
+/* body con min-height (no height): si el contenido es más alto que la ventana,
+   el body crece con él y su fondo gris llega hasta abajo. Con height: 100% se
+   cortaba a la altura de la ventana y debajo se veía el fondo del html. */
+html { height: 100%; }
+body { min-height: 100%; }
 body {
   margin: 0;
   /* Tipografía del design system (DESIGN.md): Inter en toda la UI. El

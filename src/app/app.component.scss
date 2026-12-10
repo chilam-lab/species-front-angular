@@ -1,8 +1,11 @@
 /* ===== Shell (header + sidebar + área de contenido ruteada) ===== */
 .main-container {
   display: flex;
-  margin-top: 60px; /* espacio debajo del header */
-  min-height: calc(100vh - 60px);
+  /* padding (no margin) para el espacio del header: un margin-top se colapsaba
+     hacia el body, lo empujaba 60px y dejaba scroll de sobra en páginas cortas. */
+  padding-top: 60px;
+  box-sizing: border-box;
+  min-height: 100vh;
 }
 
 .content-area {
