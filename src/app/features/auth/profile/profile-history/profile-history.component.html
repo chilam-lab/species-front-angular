@@ -5,7 +5,9 @@
   <div *ngIf="loading">{{ 'ni.loading' | t }}</div>
   <div class="field-error" *ngIf="errorMessage">{{ errorMessage }}</div>
 
-  <div class="table-scroll" *ngIf="!loading && rows.length > 0">
+  <ng-container *ngIf="!loading && rows.length > 0">
+  <app-pager [total]="rows.length" [pageSize]="pageSize" [page]="pageView.page" (pageChange)="page = $event"></app-pager>
+  <div class="table-scroll">
   <table>
     <thead>
       <tr>
@@ -19,7 +21,7 @@
       </tr>
     </thead>
     <tbody>
-      <tr *ngFor="let row of rows">
+      <tr *ngFor="let row of pageView.rows">
         <td class="nowrap">{{ fmtDate(row.fecha_creacion) }}</td>
         <td><span class="type-badge" [class.net]="isNet(row)">{{ typeLabel(row) }}</span></td>
         <td>
@@ -54,6 +56,8 @@
     </tbody>
   </table>
   </div>
+  <app-pager [total]="rows.length" [pageSize]="pageSize" [page]="pageView.page" (pageChange)="page = $event"></app-pager>
+  </ng-container>
 
   <p *ngIf="!loading && rows.length === 0">{{ 'hist.empty' | t }}</p>
 </div>

@@ -8,6 +8,7 @@ import { MisDatosService } from '../../../../core/mis-datos/mis-datos.service';
 import { DataCollectionRow, OccUploadRow } from '../../../../core/mis-datos/mis-datos.models';
 import { PendingTerceroSelectionService, TerceroRef } from '../../../../core/nicho-rerun/pending-tercero-selection.service';
 import { PendingNetTerceroService } from '../../../../core/redes-rerun/pending-net-tercero.service';
+import { PagerComponent, pageSlice } from '../../../../shared/pager/pager.component';
 
 type UsoRole = 'ninguno' | 'target' | 'covariable' | 'fuente' | 'destino';
 /** Módulo donde se usarán las colecciones; cambia los roles que se ofrecen. */
@@ -56,7 +57,7 @@ function validateRows(rows: OccUploadRow[], t: (key: string, params: Record<stri
 @Component({
   selector: 'app-mis-datos',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslatePipe],
+  imports: [CommonModule, FormsModule, TranslatePipe, PagerComponent],
   templateUrl: './mis-datos.component.html',
   styleUrls: ['./mis-datos.component.scss']
 })
@@ -71,6 +72,13 @@ export class MisDatosComponent implements OnInit {
   metadataColumns: string[] = [];
 
   collections: DataCollectionRow[] = [];
+  page = 0;
+  readonly pageSize = 10;
+
+  /** Página actual de la tabla (si se borró la última fila de una página, cae a la anterior). */
+  get pageView(): { page: number; rows: DataCollectionRow[] } {
+    return pageSlice(this.collections, this.page, this.pageSize);
+  }
   loadingList = true;
   submitting = false;
   successMessage: string | null = null;
@@ -173,6 +181,7 @@ export class MisDatosComponent implements OnInit {
     this.misDatos.list().subscribe({
       next: (rows) => {
         this.collections = rows;
+        this.page = 0;
         for (const row of rows) {
           if (!(row.id in this.roleSelections)) this.roleSelections[row.id] = 'ninguno';
         }

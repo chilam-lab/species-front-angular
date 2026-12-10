@@ -9,16 +9,24 @@ import { PendingNetRerunService } from '../../../../core/redes-rerun/pending-net
 import type { NetPayload } from '../../../redes/state/net-analysis.models';
 import { SOURCE_LABELS } from '../../../nicho-ecologico/state/nicho-analysis.models';
 import { describeTargetFilters } from '../../../nicho-ecologico/resultados-step/resultados-step.component';
+import { PagerComponent, pageSlice } from '../../../../shared/pager/pager.component';
 
 @Component({
   selector: 'app-profile-history',
   standalone: true,
-  imports: [CommonModule, TranslatePipe],
+  imports: [CommonModule, TranslatePipe, PagerComponent],
   templateUrl: './profile-history.component.html',
   styleUrls: ['./profile-history.component.scss']
 })
 export class ProfileHistoryComponent implements OnInit {
   rows: AnalysisHistoryRow[] = [];
+  page = 0;
+  readonly pageSize = 10;
+
+  /** Página actual de la tabla (si se borró la última fila de una página, cae a la anterior). */
+  get pageView(): { page: number; rows: AnalysisHistoryRow[] } {
+    return pageSlice(this.rows, this.page, this.pageSize);
+  }
   loading = true;
   errorMessage: string | null = null;
   private readonly i18n = inject(I18nService);
@@ -48,6 +56,7 @@ export class ProfileHistoryComponent implements OnInit {
     this.history.list().subscribe({
       next: (rows) => {
         this.rows = rows;
+        this.page = 0;
         this.loading = false;
       },
       error: () => {

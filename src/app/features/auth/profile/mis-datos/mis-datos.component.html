@@ -73,6 +73,7 @@
     </label>
   </fieldset>
 
+  <app-pager *ngIf="!loadingList" [total]="collections.length" [pageSize]="pageSize" [page]="pageView.page" (pageChange)="page = $event"></app-pager>
   <table *ngIf="!loadingList && collections.length > 0">
     <thead>
       <tr>
@@ -85,7 +86,7 @@
       </tr>
     </thead>
     <tbody>
-      <tr *ngFor="let col of collections">
+      <tr *ngFor="let col of pageView.rows">
         <td class="uso-radios">
           <label *ngFor="let role of rolesPorModulo[modulo]">
             <input type="radio" [name]="'uso-' + col.id" [checked]="getRole(col.id) === role" (change)="setRole(col.id, role)" />
@@ -102,6 +103,7 @@
       </tr>
     </tbody>
   </table>
+  <app-pager *ngIf="!loadingList" [total]="collections.length" [pageSize]="pageSize" [page]="pageView.page" (pageChange)="page = $event"></app-pager>
 
   <button type="button" class="secondary" *ngIf="!loadingList && collections.length > 0" [disabled]="!hasSelection" (click)="usarMiSeleccion()">
     {{ (modulo === 'redes' ? 'data.useSelectionNet' : 'data.useSelection') | t }}
