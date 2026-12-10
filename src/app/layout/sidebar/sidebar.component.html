@@ -12,12 +12,15 @@
         <span *ngIf="!collapsed">{{ 'nav.networks' | t }}</span>
       </a>
     </li>
+    <!-- Casos de Uso: oculto hasta que se implemente (10/dic/2026). Para mostrarlo,
+         quitar este comentario y apuntar el enlace a su ruta.
     <li>
       <a href="#">
         <span class="material-icons">analytics</span>
         <span *ngIf="!collapsed">{{ 'nav.cases' | t }}</span>
       </a>
     </li>
+    -->
     <li>
       <a href="javascript:void(0)" (click)="cycleLang()" [title]="'app.language' | t">
         <span class="material-icons">language</span>
