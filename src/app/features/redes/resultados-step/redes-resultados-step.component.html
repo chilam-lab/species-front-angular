@@ -99,26 +99,32 @@
           <option *ngFor="let s of signos" [value]="s">{{ 'red.r.sign.' + s | t }}</option>
         </select>
       </label>
-      <label>
-        {{ 'red.r.quantile' | t }}
-        <select [(ngModel)]="cuantil" (ngModelChange)="applyQuantile()" name="cuantil">
-          <option [ngValue]="null">{{ 'red.r.quantile.none' | t }}</option>
-          <option *ngFor="let q of cuantiles" [ngValue]="q">{{ quantileLabel(q) }}</option>
-        </select>
-      </label>
       <span class="busy" *ngIf="filtering">{{ 'red.r.filtering' | t }}</span>
       <a class="csv" *ngIf="csvUrl" [href]="csvUrl" target="_blank" rel="noopener">
         <span class="material-icons" aria-hidden="true">download</span>{{ 'red.r.csv' | t }}
       </a>
       <p class="ctl-hint">{{ 'red.r.minEpsHint' | t: { eps: minStoredEps } }}</p>
-      <p class="ctl-hint">{{ 'red.r.quantileHint' | t: { eps: minStoredEps } }}</p>
     </div>
 
     <!-- Red + detalle -->
     <div class="layout">
-      <red-species [nodes]="r.nodes" [edges]="edges" [colorBy]="colorBy" [sourceLabels]="sourceLabels"
-                   (colorByChange)="colorBy = $event" (nodeSelected)="onNode($event)" (edgeSelected)="onEdge($event)"
-                   height="600px"></red-species>
+      <div style="min-width:0">
+        <red-species [nodes]="r.nodes" [edges]="edges" [colorBy]="colorBy" [sourceLabels]="sourceLabels"
+                     (colorByChange)="colorBy = $event" (nodeSelected)="onNode($event)" (edgeSelected)="onEdge($event)"
+                     height="600px"></red-species>
+
+        <!-- Cuantil sobre la lista de aristas (aparte de los controles de |ε| para no confundirlos) -->
+        <div class="quantile-box">
+          <label>
+            {{ 'red.r.quantile' | t }}
+            <select [(ngModel)]="cuantil" (ngModelChange)="applyQuantile()" name="cuantil">
+              <option [ngValue]="null">{{ 'red.r.quantile.none' | t }}</option>
+              <option *ngFor="let q of cuantiles" [ngValue]="q">{{ quantileLabel(q) }}</option>
+            </select>
+          </label>
+          <p>{{ 'red.r.quantileHint' | t: { eps: minStoredEps } }}</p>
+        </div>
+      </div>
 
       <aside class="panel">
         <ng-container *ngIf="selectedEdge as e; else nodePanel">

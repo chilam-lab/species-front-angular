@@ -84,6 +84,8 @@
   @media (max-width: 1000px) { grid-template-columns: 1fr; }
 }
 
+/* El selector de cuantil (.quantile-box, abajo a la derecha de la red) está en src/styles.scss por el presupuesto de estilos. */
+
 .panel {
   max-height: 640px;
   overflow-y: auto;
