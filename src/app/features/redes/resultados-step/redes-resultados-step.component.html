@@ -75,7 +75,7 @@
       <span><strong>{{ r.stats.pares | number }}</strong> {{ 'red.r.pairs' | t }}</span>
       <span *ngIf="!barRange && cuantil === null"><strong>{{ totalEdges | number }}</strong> {{ 'red.r.edges' | t: { eps: minAbsEps } }}</span>
       <span *ngIf="!barRange && cuantil !== null"><strong>{{ totalEdges | number }}</strong>
-        {{ 'red.r.edgesQuantile' | t: { eps: (corteEps ?? 0 | number: '1.2-2'), q: quantileLabel(cuantil), n: (positivas | number) } }}</span>
+        {{ 'red.r.edgesQuantile' | t: { eps: (corteEps ?? 0 | number: '1.2-2'), q: quantileLabel(cuantil), n: (aristasBase | number) } }}</span>
       <span *ngIf="barRange as b"><strong>{{ totalEdges | number }}</strong> {{ 'red.r.edgesBar' | t: { a: (b.desde | number: '1.1-1'), b: (b.hasta | number: '1.1-1') } }}</span>
       <span *ngIf="totalEdges > edges.length" class="note">{{ 'red.r.drawn' | t: { n: (edges.length | number) } }}</span>
       <span *ngIf="r.stats.destinos_descartados > 0" class="note">

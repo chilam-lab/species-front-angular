@@ -43,7 +43,7 @@ export class RedesResultadosStepComponent implements OnInit {
 
   readonly sourceLabels: Record<string, string> = { ...SOURCE_LABELS } as Record<string, string>;
   readonly signos: Signo[] = ['ambos', 'positivo', 'negativo'];
-  /** Fracciones superiores de las aristas positivas: cuartil superior, P90, P95 y P99. */
+  /** Fracciones superiores de la lista de aristas por ε: cuartil superior, P90, P95 y P99. */
   readonly cuantiles = [0.25, 0.1, 0.05, 0.01];
   readonly occColors = { fuente: '#ffd54f', destino: '#ff9800', compartida: '#d32f2f' };
 
@@ -51,11 +51,11 @@ export class RedesResultadosStepComponent implements OnInit {
   totalEdges = 0;
   minAbsEps = 2;
   signo: Signo = 'ambos';
-  /** Filtro por cuantil (solo aristas positivas); null = sin filtro. */
+  /** Filtro por cuantil sobre todas las aristas guardadas, por ε con signo; null = sin filtro. */
   cuantil: number | null = null;
-  /** ε más bajo que entra en el cuantil elegido y cuántas positivas hay guardadas. */
+  /** ε más bajo que entra en el cuantil elegido y cuántas aristas tiene la lista. */
   corteEps: number | null = null;
-  positivas = 0;
+  aristasBase = 0;
   colorBy: RedColorMode = 'grupo';
   filtering = false;
 
@@ -207,7 +207,7 @@ export class RedesResultadosStepComponent implements OnInit {
         this.edges = r.edges;
         this.totalEdges = r.total_edges;
         this.corteEps = r.corte_eps ?? null;
-        this.positivas = r.positivas ?? 0;
+        this.aristasBase = r.aristas_base ?? 0;
         this.filtering = false;
         this.page = 0;
         this.updateHistogram();

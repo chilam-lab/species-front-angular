@@ -30,12 +30,12 @@ const TAXONOMY_SOURCE_IDS = [1, 3];
  * grupos solo pueden usar esa más las capas, así nunca se cruzan SNIB y GBIF
  * (uno es subconjunto del otro).
  */
-/** Página de aristas filtradas (getNetEdges). corte_eps/positivas solo con filtro por cuantil. */
+/** Página de aristas filtradas (getNetEdges). corte_eps/aristas_base solo con filtro por cuantil. */
 export interface NetEdgesPage {
   total_edges: number;
   edges: RedEdge[];
   corte_eps?: number | null;
-  positivas?: number;
+  aristas_base?: number;
 }
 
 @Injectable()
@@ -265,8 +265,9 @@ export class NetAnalysisStateService {
 
   /** Aristas con otro umbral, sin recalcular la red. Con range (una barra del
    *  histograma) solo las de range.desde ≤ ε < range.hasta; umbral y signo se ignoran.
-   *  Con cuantil (p. ej. 0.25) solo la fracción de aristas positivas con ε más alto;
-   *  la respuesta trae el ε de corte y cuántas positivas hay guardadas. */
+   *  Con cuantil (p. ej. 0.25) solo la fracción superior de todas las aristas
+   *  guardadas ordenadas por ε con signo; la respuesta trae el ε de corte y
+   *  cuántas aristas tiene la lista. */
   edges(minAbsEps: number, signo: 'ambos' | 'positivo' | 'negativo' = 'ambos',
         range: { desde: number; hasta: number } | null = null,
         cuantil: number | null = null): Observable<NetEdgesPage> {
